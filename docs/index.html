@@ -53,7 +53,7 @@
     <p>The <strong>Income-tax Act, 2025</strong> replaced the Income-tax Act, 1961. It applies where the earlier of the date the fee is credited in the books and the date it is paid falls on or after <strong>1 April 2026</strong>. For earlier dates the 1961 Act and its forms still apply, including for corrections. The tool picks the Act for every payout from that earlier date. It prints section 194J, Form 26Q and Form 16A only up to 31 March 2026, and section 393(1) Table Sl. No. 6(iii), payment codes 1027 and 1026, Form 140 and Form 131 from 1 April 2026.</p>
     <h3>Rates and the yearly limit</h3>
     <p>Fees for professional services: <strong>10%</strong> (code 1027). Fees for technical services: <strong>2%</strong> (code 1026). Nothing is deducted until the fees of that kind to that person in the financial year <strong>exceed Rs 50,000</strong>. The limit is tested separately for professional and for technical fees. Exactly Rs 50,000 is not over it.</p>
-    <p>Once a payout takes the year over the limit, tax is worked on the <strong>whole year's amount</strong>, and that payout catches up the tax on the earlier ones. This is the common practice. The statute tests the year's aggregate, but we found no circular that settles the catch-up, so the tool says so. If the catch-up is more than the payout itself, the payout's fee is all deducted, net is nil, and the rest is shown as a shortfall to take from the next payment. If you expect someone to cross the limit, tick that on their record and tax is deducted from the first payment.</p>
+    <p>Once a payout takes the year over the limit, tax is worked on the <strong>whole year's amount</strong>, and that payout catches up the tax on the earlier ones, at the rate that applies on the day it deducts (so a PAN given or lost since the earlier payouts counts). This is the common practice. The statute tests the year's aggregate, but we found no circular that settles the catch-up, so the tool says so. If the catch-up is more than the payout itself, the payout's fee is all deducted, net is nil, and the rest is shown as a shortfall to take from the next payment. If you expect someone to cross the limit, tick that on their record and tax is deducted from the first payment.</p>
     <h3>No valid PAN: 20%</h3>
     <p>Without a valid PAN, tax is deducted at <strong>20%</strong> or the normal rate if higher (section 397(2), old section 206AA). A PAN not in the AAAAA9999A shape is treated as no PAN. The tool cannot check that a well-formed PAN exists or is operative. You mark an inoperative one.</p>
     <h3>The payer test</h3>
@@ -79,6 +79,7 @@ Asha Rao, PAN ABCPR1234K, Rs 2,500 a session, professional fees
 
   one session is later cancelled: the payout is flagged out of date
   corrected: 23 x 2,500 = 57,500 -> tax 5,750 -> net 51,750
+  she was paid Rs 54,000 on 2 Dec, so the correction shows Rs 2,250 to recover, not Rs 51,750 to pay
 
 Vikram Shetty, no PAN, 30% of the NEET batch's collections
   November: 30% of Rs 1,50,000 = Rs 45,000 -> not over the limit, tax nil

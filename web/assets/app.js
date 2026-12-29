@@ -183,7 +183,9 @@
     api("POST", "api/payout", payRequest()).then(function (p) {
       lastStatement = p.statement; drawStatement(p.statement, p);
       byId("pay-post").disabled = true;
-      flash("Posted as " + p.id + ". Net to pay: " + rs(p.statement.net) + ". Tax to deposit by " + p.statement.depositDue + ": " + rs(p.statement.tds) + ".", "ok");
+      var s = p.statement, pay = !s.supersedes ? "Net to pay: " + rs(s.net)
+        : "Corrects " + s.supersedes + (s.toPay < 0 ? ". Paid too much, to recover: " + rs(-s.toPay) : ". Still to pay: " + rs(s.toPay));
+      flash("Posted as " + p.id + ". " + pay + (s.supersedes ? ". Tax for the month is now " + rs(s.tds) + ": TDS deposits shows what is still to deposit." : ". Tax to deposit by " + s.depositDue + ": " + rs(s.tds) + "."), "ok");
       stopCorrecting(); return load();
     }).catch(fail);
   });
@@ -254,7 +256,13 @@
     });
 
     var tot = el("dl", "kv");
-    kv(tot, "Gross fee", rs(st.gross), true); kv(tot, "Tax deducted", rs(st.tds), true); kv(tot, "Net to pay", rs(st.net), true);
+    kv(tot, "Gross fee", rs(st.gross), true); kv(tot, "Tax deducted", rs(st.tds), true);
+    if (!st.supersedes) kv(tot, "Net to pay", rs(st.net), true);
+    else { // a correction: the month's net, what the replaced payout paid, and only the difference to settle
+      kv(tot, "Corrected net for the month", rs(st.net), true);
+      kv(tot, "Net of " + st.supersedes + (st.priorPaid ? ", paid " + st.priorPaid : ", not marked paid"), rs(st.priorNet), true);
+      kv(tot, st.toPay < 0 ? "Paid too much: recover" : "Still to pay", rs(Math.abs(st.toPay)), true);
+    }
     card.appendChild(tot);
     if (st.tds > 0) card.appendChild(el("p", "meta", "Deposit " + rs(st.tds) + " by " + st.depositDue + ". It is reported in " + st.returnForm + " and goes on the faculty member's " + st.certificateForm + "."));
     if (st.payerTest) card.appendChild(el("p", "meta", st.payerTest));

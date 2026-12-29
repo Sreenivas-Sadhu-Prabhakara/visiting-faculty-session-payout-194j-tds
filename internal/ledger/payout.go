@@ -87,6 +87,9 @@ type Statement struct {
 	Net           Paise      `json:"net"`
 	Figures       Figures    `json:"figures"`
 	Supersedes    string     `json:"supersedes"`
+	PriorNet      Paise      `json:"priorNet"`  // correcting: the net of the payout replaced
+	PriorPaid     Date       `json:"priorPaid"` // and the day it was paid, if it was
+	ToPay         Paise      `json:"toPay"`     // what is left to pay now; below zero, paid too much
 	Centre        string     `json:"centre"`
 	TAN           string     `json:"tan"`
 }
@@ -294,10 +297,13 @@ func (b *Book) Preview(req Request) Statement {
 	}
 
 	// One payout in force per faculty member and month.
+	var prior *Statement
 	if req.Supersedes != "" {
 		target, ok := b.FindPayout(req.Supersedes)
 		if !ok || !b.Active(target) || target.Statement.FacultyID != f.ID {
 			problem("the payout being corrected is not one in force for %s", f.Name)
+		} else {
+			prior = target.Statement
 		}
 	}
 	for _, p := range b.ActivePayouts() {
@@ -359,14 +365,45 @@ func (b *Book) Preview(req Request) Statement {
 		st.TDS += c.Deducted
 	}
 	st.Net = st.Gross - st.TDS
+	st.ToPay = st.Net
+	// A correction's net is the month's whole net. If the payout it replaces was
+	// paid, paying this net again would pay the month twice: only the difference is due.
+	if prior != nil {
+		st.PriorNet, st.PriorPaid = prior.Net, prior.PaidDate
+		switch {
+		case prior.PaidDate == "":
+			warn("this corrects %s, whose net of Rs %s is not marked paid: if it was paid, settle only the difference, Rs %s, not the corrected net", req.Supersedes, prior.Net, st.Net-prior.Net)
+		case st.Net >= prior.Net:
+			st.ToPay = st.Net - prior.Net
+			warn("this corrects %s, paid on %s at a net of Rs %s: pay only the difference, Rs %s, not the corrected net", req.Supersedes, prior.PaidDate, prior.Net, st.ToPay)
+		default:
+			st.ToPay = st.Net - prior.Net
+			warn("this corrects %s, paid on %s at a net of Rs %s: the faculty member has been paid Rs %s too much; recover it or set it against the next payment, and do not pay the corrected net", req.Supersedes, prior.PaidDate, prior.Net, -st.ToPay)
+		}
+	}
 	return st
 }
 
 // yearTotals adds up a faculty member's year in one nature from the payouts
 // in force (leaving out one being corrected) and the opening amounts.
 type yearTotals struct {
-	gross, deducted, required Paise
+	gross, deducted, required Paise // required: tax on payouts posted while tax was due, at their own rate
 	openGross                 Paise
+	// Fees posted while no tax was due yet are taxed when the year crosses the
+	// limit, at the rate in force then (a PAN given or lost since counts), not
+	// at the rate stored on the earlier payout.
+	waiting    []Paise
+	firstDue   Date // deduction date of the earliest payout in force that had tax due
+	firstDueBP BP   // its rate: the rate the waiting fees were caught up at
+}
+
+// caughtUp is the tax on the waiting fees and the opening amounts at rate.
+func (t yearTotals) caughtUp(rate BP) Paise {
+	sum := ApplyBP(t.openGross, rate)
+	for _, g := range t.waiting {
+		sum += ApplyBP(g, rate)
+	}
+	return sum
 }
 
 func (b *Book) yearFor(facultyID, fy string, n Nature, exclude string) yearTotals {
@@ -376,10 +413,18 @@ func (b *Book) yearFor(facultyID, fy string, n Nature, exclude string) yearTotal
 			continue
 		}
 		for _, c := range p.Statement.Categories {
-			if c.Nature == n {
-				t.gross += c.Gross
-				t.deducted += c.Deducted
-				t.required += ApplyBP(c.Gross, c.RateBP)
+			if c.Nature != n {
+				continue
+			}
+			t.gross += c.Gross
+			t.deducted += c.Deducted
+			if !c.Crossed && !c.Expected {
+				t.waiting = append(t.waiting, c.Gross)
+				continue
+			}
+			t.required += ApplyBP(c.Gross, c.RateBP)
+			if t.firstDue == "" || p.Statement.DeductionDate.Before(t.firstDue) {
+				t.firstDue, t.firstDueBP = p.Statement.DeductionDate, c.RateBP
 			}
 		}
 	}
@@ -427,7 +472,11 @@ func (b *Book) category(f Faculty, n Nature, st Statement, gross Paise, exclude 
 	case exempt:
 		c.Reason = "No tax is due under this rule: " + st.PayerTest
 	case c.Crossed || c.Expected:
-		c.RequiredToDate = y.required + ApplyBP(y.openGross, c.RateBP) + ApplyBP(gross, c.RateBP)
+		catchUp := c.RateBP // this payout catches up the waiting fees, unless an earlier one in force already did
+		if y.firstDue != "" && !st.DeductionDate.Before(y.firstDue) {
+			catchUp = y.firstDueBP
+		}
+		c.RequiredToDate = y.required + y.caughtUp(catchUp) + ApplyBP(gross, c.RateBP)
 		if c.Crossed {
 			c.Reason = fmt.Sprintf("Fees of this nature to %s in %s come to Rs %s with this payout, over the Rs %s limit, so tax at %s%% is due on the whole year's amount.", f.Name, st.FY, c.YearGross, c.Threshold, c.RateBP.Plain())
 		} else {

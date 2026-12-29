@@ -289,7 +289,10 @@ func (b *Book) yearStatus(facultyID, fy string, n Nature) Shortfall {
 		if f, ok := b.FindFaculty(facultyID); ok && PANStatus(f.PAN, f.PANInoperative) != PANValid && fig.NoPANBP > openRate {
 			openRate = fig.NoPANBP
 		}
-		s.Required = y.required + ApplyBP(y.openGross, openRate)
+		if y.firstDue != "" {
+			openRate = y.firstDueBP // the rate the payout that crossed caught them up at
+		}
+		s.Required = y.required + y.caughtUp(openRate)
 	}
 	s.Deducted = y.deducted
 	if s.Required > s.Deducted {

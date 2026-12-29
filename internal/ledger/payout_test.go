@@ -438,3 +438,88 @@ func TestOldRateRefused(t *testing.T) {
 		t.Error("a rate before FY 2025-26 was accepted")
 	}
 }
+
+// Review: the catch-up on earlier fees uses the rate at the time tax is
+// deducted, not the rate stored on a payout posted below the limit.
+func TestCatchUpAtRateWhenDeducted(t *testing.T) {
+	// No PAN in April, PAN given in May, the year crosses in June: 10% on all of it.
+	x := newFixture(t, "")
+	x.rate(t, PerSession, 2_500_00, 0, Professional, "2026-04-01")
+	x.sessions(t, "2026-04", 8)
+	x.pay(t, "2026-04")
+	x.fac.PAN = "ABCPR1234K"
+	_, err := x.b.PutFaculty(x.fac)
+	must(t, err)
+	x.sessions(t, "2026-05", 10)
+	x.pay(t, "2026-05")
+	x.sessions(t, "2026-06", 6)
+	if st := x.pay(t, "2026-06"); st.TDS != 6_000_00 {
+		t.Errorf("PAN given before crossing: TDS %s, want 6,000 (10%% of 60,000)", st.TDS)
+	}
+	if s := x.b.Shortfalls(); len(s) != 0 {
+		t.Errorf("phantom shortfall: %+v", s)
+	}
+
+	// Valid PAN in April and May, marked inoperative before the crossing payout: 20% on all of it.
+	y := newFixture(t, "ABCPR1234K")
+	y.rate(t, PerSession, 2_500_00, 0, Professional, "2026-04-01")
+	y.sessions(t, "2026-04", 8)
+	y.pay(t, "2026-04")
+	y.sessions(t, "2026-05", 10)
+	y.pay(t, "2026-05")
+	y.fac.PANInoperative = true
+	_, err = y.b.PutFaculty(y.fac)
+	must(t, err)
+	y.sessions(t, "2026-06", 6)
+	if st := y.pay(t, "2026-06"); st.TDS != 12_000_00 {
+		t.Errorf("PAN inoperative at crossing: TDS %s, want 12,000 (20%% of 60,000)", st.TDS)
+	}
+	// A later payout does not catch the waiting fees up again at its own rate.
+	y.fac.PANInoperative = false
+	_, err = y.b.PutFaculty(y.fac)
+	must(t, err)
+	y.sessions(t, "2026-07", 4)
+	if st := y.pay(t, "2026-07"); st.TDS != 1_000_00 {
+		t.Errorf("after the crossing: TDS %s, want 1,000 (10%% of this payout only)", st.TDS)
+	}
+	if s := y.b.Shortfalls(); len(s) != 0 {
+		t.Errorf("phantom shortfall: %+v", s)
+	}
+}
+
+// Review: a correction of a paid payout says what is left to pay or recover,
+// so the month is not paid twice.
+func TestCorrectionShowsDifference(t *testing.T) {
+	x := newFixture(t, "ABCPR1234K")
+	x.rate(t, PerSession, 2_500_00, 0, Professional, "2026-11-01")
+	var first Session
+	for i := 1; i <= 24; i++ {
+		s := x.delivered(t, Date("2026-11-"+twoDigit(i)), 60)
+		if i == 1 {
+			first = s
+		}
+	}
+	p, err := x.b.Post(Request{FacultyID: x.fac.ID, Period: "2026-11", CreditDate: "2026-11-30", PaidDate: "2026-12-02"}, t0)
+	must(t, err)
+	if p.Statement.Net != 54_000_00 || p.Statement.ToPay != 54_000_00 {
+		t.Fatalf("first payout net %s to pay %s, want 54,000", p.Statement.Net, p.Statement.ToPay)
+	}
+	_, err = x.b.SetSessionStatus(first.ID, Cancelled, "not held", t0)
+	must(t, err)
+	st := x.b.Preview(Request{FacultyID: x.fac.ID, Period: "2026-11", CreditDate: "2026-11-30", PaidDate: "2026-12-02", Supersedes: p.ID})
+	if st.Net != 51_750_00 || st.PriorNet != 54_000_00 || st.ToPay != -2_250_00 {
+		t.Errorf("net %s prior %s to pay %s, want 51,750 / 54,000 / -2,250", st.Net, st.PriorNet, st.ToPay)
+	}
+	if !hasText(st.Warnings, "2,250.00 too much") {
+		t.Errorf("no overpaid warning: %v", st.Warnings)
+	}
+	// The same correction of a payout not marked paid leaves the whole net to pay, and says so.
+	q, err := x.b.Post(Request{FacultyID: x.fac.ID, Period: "2026-11", CreditDate: "2026-11-30", Supersedes: p.ID}, t0)
+	must(t, err)
+	_, err = x.b.SetSessionStatus(first.ID, Delivered, "it was held after all", t0)
+	must(t, err)
+	st = x.b.Preview(Request{FacultyID: x.fac.ID, Period: "2026-11", CreditDate: "2026-11-30", Supersedes: q.ID})
+	if st.ToPay != st.Net || !hasText(st.Warnings, "not marked paid") {
+		t.Errorf("unpaid prior: to pay %s net %s, warnings %v", st.ToPay, st.Net, st.Warnings)
+	}
+}
