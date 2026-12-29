@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Visiting-Faculty Payout &amp; TDS Ledger · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Faculty Payout &amp; TDS <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your ledger is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; coaching · India</p>
+    <h1>Visiting-faculty session payout and TDS ledger</h1>
+    <p class="lede">Pay visiting faculty per session, per hour or a share of a batch's collections, straight from the timetable. Deduct tax on professional fees with the Rs 50,000 yearly limit handled, track every deposit, and keep the inputs for each faculty member's quarterly certificate.</p>
+    <div class="who">
+      <span class="pill">Coaching, test-prep and vocational centres</span>
+      <span class="pill reg">Income-tax Act 2025 s. 393(1) · old s. 194J</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="alerts" id="alerts" role="status" aria-live="polite"></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="pay" aria-pressed="true">Pay a month</button>
+    <button type="button" data-tab="timetable" aria-pressed="false">Timetable</button>
+    <button type="button" data-tab="faculty" aria-pressed="false">Faculty &amp; rates</button>
+    <button type="button" data-tab="batches" aria-pressed="false">Batches &amp; collections</button>
+    <button type="button" data-tab="deposits" aria-pressed="false">TDS deposits</button>
+    <button type="button" data-tab="certs" aria-pressed="false">Certificate inputs</button>
+    <button type="button" data-tab="costs" aria-pressed="false">Cost ledger</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── pay a month ───────── -->
+  <section class="card panel" id="panel-pay">
+    <h2>Pay one faculty member for one month</h2>
+    <form id="pay-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="pay-faculty">Faculty member</label>
+          <select id="pay-faculty"></select>
+        </div>
+        <div class="field">
+          <label for="pay-period">Month being paid for</label>
+          <div class="inp"><input type="month" id="pay-period" required></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="pay-credit">Date credited in your books <span class="hint">required</span></label>
+          <div class="inp"><input type="date" id="pay-credit" required></div>
+        </div>
+        <div class="field">
+          <label for="pay-paid">Date paid <span class="hint">leave empty if not paid yet</span></label>
+          <div class="inp"><input type="date" id="pay-paid"></div>
+        </div>
+      </div>
+      <p class="hint">Tax is deducted on the earlier of the two dates, and that date decides the financial year and which Act applies: the 1961 Act up to 31 March 2026, the 2025 Act from 1 April 2026.</p>
+      <p class="correcting" id="pay-correcting" hidden></p>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Work it out</button>
+        <button class="btn ghost" type="button" id="pay-post" disabled>Post this payout</button>
+        <button class="btn ghost" type="button" id="pay-print" disabled>Print the statement</button>
+        <button class="btn ghost" type="button" id="pay-cancel-correct" hidden>Stop correcting</button>
+      </div>
+    </form>
+    <div id="statement"></div>
+
+    <h3 class="sub">Payouts posted</h3>
+    <p class="hint">Nothing here is edited or deleted. To fix one, use Correct: the new payout supersedes the old one, and both stay on the ledger.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="payouts-table">
+        <thead><tr><th>Entry</th><th>Faculty</th><th>Month</th><th>Act</th><th class="num">Gross</th><th class="num">TDS</th><th class="num">Net</th><th>State</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="payouts-empty">No payouts posted yet.</p>
+  </section>
+
+  <!-- ───────── timetable ───────── -->
+  <section class="card panel" id="panel-timetable" hidden>
+    <h2>Timetable: what was taught</h2>
+    <p class="hint">Only sessions marked delivered are paid. A month cannot be paid while any of its sessions is still marked scheduled, so nothing is paid or dropped by accident.</p>
+    <form id="session-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="s-date">Date</label><div class="inp"><input type="date" id="s-date" required></div></div>
+        <div class="field"><label for="s-faculty">Faculty member</label><select id="s-faculty"></select></div>
+        <div class="field"><label for="s-batch">Batch</label><select id="s-batch"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="s-minutes">Length <span class="hint">minutes</span></label><div class="inp"><input type="text" inputmode="numeric" id="s-minutes" placeholder="90" required></div></div>
+        <div class="field"><label for="s-topic">Topic <span class="hint">optional</span></label><div class="inp"><input type="text" id="s-topic" placeholder="Organic chemistry: aldehydes"></div></div>
+        <div class="field"><label for="s-status">Status</label>
+          <select id="s-status"><option value="scheduled">Scheduled</option><option value="delivered">Delivered</option></select></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Add session</button></div>
+    </form>
+
+    <details class="import">
+      <summary>Import a timetable from a CSV file</summary>
+      <p class="hint">Columns: <code>date</code> (YYYY-MM-DD), <code>batch</code>, <code>faculty</code>, <code>minutes</code>, and optionally <code>topic</code> and <code>status</code> (scheduled or delivered). Batch and faculty names must match ones already added; case, spaces and punctuation are ignored. If any row is wrong, nothing is imported. A timetable from the <a href="https://sreenivas-sadhu-prabhakara.github.io/clash-free-batch-timetable-faculty-load/">Clash-Free Batch Timetable planner</a> may need its columns renamed to these first.</p>
+      <div class="field"><label for="s-file">CSV file</label><input type="file" id="s-file" accept=".csv,text/csv"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="s-import">Import</button></div>
+    </details>
+
+    <div class="row2 filters">
+      <div class="field"><label for="tt-month">Show month</label><div class="inp"><input type="month" id="tt-month"></div></div>
+      <div class="field"><label for="tt-faculty">Faculty member</label><select id="tt-faculty"></select></div>
+    </div>
+    <div class="counts" id="tt-counts"></div>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="sessions-table">
+        <thead><tr><th>Date</th><th>Faculty</th><th>Batch</th><th class="num">Minutes</th><th>Topic</th><th>Status</th><th>Mark as</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="sessions-empty">No sessions in this month.</p>
+  </section>
+
+  <!-- ───────── faculty & rates ───────── -->
+  <section class="card panel" id="panel-faculty" hidden>
+    <h2>Faculty members</h2>
+    <form id="faculty-form" autocomplete="off">
+      <input type="hidden" id="f-id">
+      <div class="row2">
+        <div class="field"><label for="f-name">Name</label><div class="inp"><input type="text" id="f-name" required placeholder="As on their PAN card"></div></div>
+        <div class="field"><label for="f-pan">PAN <span class="hint">without one, tax is 20%</span></label><div class="inp"><input type="text" id="f-pan" maxlength="10" placeholder="AAAAA9999A" autocapitalize="characters"></div></div>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="f-inop"> The PAN is inoperative (treated as no PAN)</label>
+        <label><input type="checkbox" id="f-expect"> I expect this year's fees to go over the yearly limit: deduct from the first payment</label>
+      </div>
+      <div class="field"><label for="f-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="f-note"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="f-save">Add faculty member</button>
+        <button class="btn ghost" type="button" id="f-clear" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="faculty-table">
+        <thead><tr><th>Name</th><th>PAN</th><th>PAN status</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="faculty-empty">No faculty members yet.</p>
+
+    <h3 class="sub">Rate cards</h3>
+    <p class="hint">A rate card is never edited. A new card replaces the old one from its own start date. A card with the same start date corrects it, and posted payouts that used the old rate are then flagged for correction. A card for a batch wins over an any-batch card.</p>
+    <form id="rate-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="r-faculty">Faculty member</label><select id="r-faculty"></select></div>
+        <div class="field"><label for="r-batch">Batch</label><select id="r-batch"></select></div>
+        <div class="field"><label for="r-from">Applies from</label><div class="inp"><input type="date" id="r-from" required></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="r-basis">Pays</label>
+          <select id="r-basis"><option value="">— choose —</option><option value="session">Per session</option><option value="hour">Per hour</option><option value="share">Share of the batch's collections</option></select></div>
+        <div class="field" id="r-amount-field"><label for="r-amount">Rate <span class="hint">Rs</span></label><div class="inp"><input type="text" inputmode="decimal" id="r-amount" placeholder="2500"></div></div>
+        <div class="field" id="r-share-field" hidden><label for="r-share">Share <span class="hint">% of collections</span></label><div class="inp"><input type="text" inputmode="decimal" id="r-share" placeholder="25"></div></div>
+      </div>
+      <div class="field"><label for="r-nature">Nature of payment <span class="hint">your call: no source settles it for visiting faculty</span></label>
+        <select id="r-nature"></select></div>
+      <p class="note">No published rule we found settles whether a visiting lecturer working under the centre's direction is paid "fees for professional services" (10%), "fees for technical services" (2%), or under contract or labour rules at another rate. The tool will not assume one. Decide with your tax adviser. If it is neither professional nor technical, define your own classification under Rules &amp; settings.</p>
+      <div class="field"><label for="r-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="r-note"></div></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Add rate card</button></div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="rates-table">
+        <thead><tr><th>Faculty</th><th>Batch</th><th>From</th><th>Pays</th><th>Nature</th><th>State</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="rates-empty">No rate cards yet.</p>
+
+    <h3 class="sub">Paid earlier this year, outside this tool</h3>
+    <p class="hint">If you start using the tool part-way through a year, enter what each person was already paid or credited and what was deducted. It counts towards the Rs 50,000 limit. Leave it out and the tool will think they are below the limit when they are not.</p>
+    <form id="opening-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="o-faculty">Faculty member</label><select id="o-faculty"></select></div>
+        <div class="field"><label for="o-fy">Financial year</label><div class="inp"><input type="text" id="o-fy" placeholder="2026-27" required></div></div>
+        <div class="field"><label for="o-nature">Nature of payment</label><select id="o-nature"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="o-gross">Fees paid or credited <span class="hint">Rs</span></label><div class="inp"><input type="text" inputmode="decimal" id="o-gross" placeholder="35000" required></div></div>
+        <div class="field"><label for="o-tds">Tax deducted on them <span class="hint">Rs</span></label><div class="inp"><input type="text" inputmode="decimal" id="o-tds" placeholder="0" required></div></div>
+        <div class="field"><label for="o-note">Where from</label><div class="inp"><input type="text" id="o-note" placeholder="Paper register, April to June"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Add opening amount</button></div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="openings-table">
+        <thead><tr><th>Faculty</th><th>Year</th><th>Nature</th><th class="num">Fees</th><th class="num">TDS</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="openings-empty">No opening amounts.</p>
+  </section>
+
+  <!-- ───────── batches ───────── -->
+  <section class="card panel" id="panel-batches" hidden>
+    <h2>Batches</h2>
+    <form id="batch-form" autocomplete="off">
+      <input type="hidden" id="b-id">
+      <div class="row2">
+        <div class="field"><label for="b-name">Batch name</label><div class="inp"><input type="text" id="b-name" required placeholder="NEET 2027 Evening"></div></div>
+        <div class="field"><label for="b-course">Course <span class="hint">optional</span></label><div class="inp"><input type="text" id="b-course"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit" id="b-save">Add batch</button><button class="btn ghost" type="button" id="b-clear" hidden>Cancel edit</button></div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="batches-table">
+        <thead><tr><th>Batch</th><th>Course</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="batches-empty">No batches yet.</p>
+
+    <h3 class="sub">Fees collected, by batch and month</h3>
+    <p class="hint">Needed only for faculty paid a share of collections. A new entry for the same batch and month replaces the figure, and the old one stays visible. A payout already posted on the old figure is flagged for correction.</p>
+    <form id="collection-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="c-batch">Batch</label><select id="c-batch"></select></div>
+        <div class="field"><label for="c-month">Month</label><div class="inp"><input type="month" id="c-month" required></div></div>
+        <div class="field"><label for="c-amount">Collected <span class="hint">Rs, 0 if nothing</span></label><div class="inp"><input type="text" inputmode="decimal" id="c-amount" placeholder="1,80,000" required></div></div>
+      </div>
+      <div class="field"><label for="c-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="c-note"></div></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record collection</button></div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="collections-table">
+        <thead><tr><th>Batch</th><th>Month</th><th class="num">Collected</th><th>Recorded</th><th>Note</th><th>State</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="collections-empty">No collections recorded.</p>
+  </section>
+
+  <!-- ───────── deposits ───────── -->
+  <section class="card panel" id="panel-deposits" hidden>
+    <h2>Has the tax deducted been deposited?</h2>
+    <div class="row2 filters">
+      <div class="field"><label for="d-asof">As of <span class="hint">interest on undeposited tax runs to this day</span></label><div class="inp"><input type="date" id="d-asof"></div></div>
+    </div>
+    <div id="shortfalls"></div>
+    <div id="deposit-months"></div>
+
+    <h3 class="sub">Record a deposit (challan)</h3>
+    <form id="challan-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="ch-month">Deductions of month</label><div class="inp"><input type="month" id="ch-month" required></div></div>
+        <div class="field"><label for="ch-nature">Nature of payment</label><select id="ch-nature"></select></div>
+        <div class="field"><label for="ch-date">Date deposited</label><div class="inp"><input type="date" id="ch-date" required></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="ch-amount">Amount <span class="hint">Rs</span></label><div class="inp"><input type="text" inputmode="decimal" id="ch-amount" required></div></div>
+        <div class="field"><label for="ch-bsr">BSR code</label><div class="inp"><input type="text" id="ch-bsr" inputmode="numeric" required></div></div>
+        <div class="field"><label for="ch-serial">Challan serial no.</label><div class="inp"><input type="text" id="ch-serial" inputmode="numeric" required></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record deposit</button></div>
+    </form>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="challans-table">
+        <thead><tr><th>Month</th><th>Nature</th><th>Deposited</th><th class="num">Amount</th><th>BSR</th><th>Serial</th><th>State</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="challans-empty">No deposits recorded.</p>
+  </section>
+
+  <!-- ───────── certificates ───────── -->
+  <section class="card panel" id="panel-certs" hidden>
+    <h2>Quarterly certificate inputs</h2>
+    <p class="hint">The certificate a faculty member gets (Form 16A up to March 2026, Form 131 after) is the one you download from TRACES after filing the quarter's statement (Form 26Q, now Form 140). This tab gathers the figures to file and to check the certificate against. The CSV uses this tool's own working layout, not the prescribed one.</p>
+    <div class="row2 filters">
+      <div class="field"><label for="q-fy">Financial year</label><div class="inp"><input type="text" id="q-fy" placeholder="2026-27"></div></div>
+      <div class="field"><label for="q-q">Quarter</label>
+        <select id="q-q"><option value="1">Q1 April to June</option><option value="2">Q2 July to September</option><option value="3">Q3 October to December</option><option value="4">Q4 January to March</option></select></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="q-run">Show the quarter</button>
+      <a class="btn ghost" id="q-csv" href="api/quarter.csv">Download CSV</a>
+      <button class="btn ghost" type="button" id="q-print">Print</button>
+    </div>
+    <div id="quarter"></div>
+  </section>
+
+  <!-- ───────── costs ───────── -->
+  <section class="card panel" id="panel-costs" hidden>
+    <h2>Cost ledger, by faculty and by batch</h2>
+    <div class="row2 filters">
+      <div class="field"><label for="k-fy">Financial year <span class="hint">by the month paid for</span></label><div class="inp"><input type="text" id="k-fy" placeholder="2026-27"></div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="k-run">Show the year</button>
+      <a class="btn ghost" id="k-csv" href="api/costs.csv">Download CSV</a>
+    </div>
+    <div id="costs"></div>
+  </section>
+
+  <!-- ───────── rules & settings ───────── -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>The centre</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="st-centre">Centre name</label><div class="inp"><input type="text" id="st-centre"></div></div>
+        <div class="field"><label for="st-tan">TAN</label><div class="inp"><input type="text" id="st-tan" maxlength="10" autocapitalize="characters"></div></div>
+      </div>
+      <div class="field"><label for="st-payer">Who runs the centre? <span class="hint">the payer test</span></label>
+        <select id="st-payer"><option value="">— not answered: nothing can be posted —</option><option value="entity">A company, firm, LLP, trust or society</option><option value="individual">A proprietor (individual) or HUF</option></select></div>
+      <div id="st-turnover" hidden>
+        <p class="hint">A proprietor or HUF deducts under this rule only if the turnover in the year before was above Rs 1 crore (business) or Rs 50 lakh (profession). Answer for each year you pay in.</p>
+        <div class="row2">
+          <div class="field"><label for="st-fy">Financial year</label><div class="inp"><input type="text" id="st-fy" placeholder="2026-27"></div></div>
+          <div class="field"><label for="st-above">Turnover in the year before it was above the limit?</label>
+            <select id="st-above"><option value="">— not answered —</option><option value="yes">Yes: deduct</option><option value="no">No: do not deduct under this rule</option></select></div>
+        </div>
+        <ul class="plain" id="st-answers"></ul>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+
+    <h2 class="gap2">Rates and limits</h2>
+    <p class="hint">Every figure is shown with where it was checked. Nothing can be posted under an Act until you have checked its figures against the current rules and confirmed them. Change a figure and it needs confirming again. Each posted payout keeps a copy of the figures it used.</p>
+    <div id="acts"></div>
+
+    <h2 class="gap2">Your data</h2>
+    <p class="hint">Everything is in one file on this machine, readable only by your user account: <code id="data-file-full"></code>. Back it up by copying that file. Nothing is sent anywhere.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed · not legal or tax advice</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Visiting-Faculty Session Payout &amp; TDS Ledger · Open MSME</title>
+<meta name="description" content="A free, offline tool for coaching centres that works out visiting faculty pay from the timetable or a share of batch fees, deducts TDS on professional fees with the Rs 50,000 yearly limit handled, and tracks deposits and certificate inputs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Faculty Payout &amp; TDS <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; coaching · India</p>
+    <h1>Visiting-faculty session payout and TDS ledger</h1>
+    <p class="lede">Visiting faculty are paid per lecture, per hour or a cut of a batch's collections, and that pay attracts tax deducted at source. Centres work it out on paper, forget to deduct or deposit, and cannot give the faculty member a certificate. This works it out from the timetable, deducts the tax with the yearly limit handled, and tracks every rupee to the deposit.</p>
+    <div class="who">
+      <span class="pill">Coaching, test-prep and vocational centres</span>
+      <span class="pill reg">Income-tax Act 2025 s. 393(1) Table Sl. No. 6(iii) · 1961 Act s. 194J</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Rates.</strong> Each faculty member has rate cards: per session, per hour, or a percentage of a batch's fees collected in the month. A card applies from a date, for one batch or for any batch. Cards are never edited: a new one replaces the old from its own date.</p>
+    <p><strong>The timetable.</strong> Sessions are added by hand or imported from a CSV file and marked delivered or cancelled. Only delivered sessions are paid. A month cannot be paid while any of its sessions is still marked scheduled, and a delivered session with no rate stops the payout instead of being paid at nothing.</p>
+    <p><strong>The month's payout.</strong> Gross fee, tax deducted and net, with the reason for the tax written out: which law, which section, the person's total so far this year against the Rs 50,000 limit, and the rate. Post it and it goes on an append-only ledger. A mistake is fixed by a correction that supersedes the original, and both stay visible.</p>
+    <p><strong>Deposits.</strong> Each month's deductions against the challans recorded for them, with the due date, what is still outstanding, and an estimate of the interest on anything late.</p>
+    <p><strong>Certificate inputs.</strong> For each quarter and faculty member: amount paid or credited, tax deducted, and the BSR code, date and serial number of the challan that paid it. These are the figures for the quarterly statement and for checking the certificate you download from TRACES.</p>
+    <p><strong>Cost ledger.</strong> The year by faculty member, by batch and by month, with any delivered session not yet in a payout named.</p>
+
+    <h2>Who it's for</h2>
+    <p>Coaching, test-prep and vocational centres in India that pay visiting or part-time faculty per lecture, per hour, or on a share of batch revenue. It works best with one person keeping the books on one computer.</p>
+
+    <h2>The rules it applies</h2>
+    <h3>Which law: the earlier of credit and payment</h3>
+    <p>The <strong>Income-tax Act, 2025</strong> replaced the Income-tax Act, 1961. It applies where the earlier of the date the fee is credited in the books and the date it is paid falls on or after <strong>1 April 2026</strong>. For earlier dates the 1961 Act and its forms still apply, including for corrections. The tool picks the Act for every payout from that earlier date. It prints section 194J, Form 26Q and Form 16A only up to 31 March 2026, and section 393(1) Table Sl. No. 6(iii), payment codes 1027 and 1026, Form 140 and Form 131 from 1 April 2026.</p>
+    <h3>Rates and the yearly limit</h3>
+    <p>Fees for professional services: <strong>10%</strong> (code 1027). Fees for technical services: <strong>2%</strong> (code 1026). Nothing is deducted until the fees of that kind to that person in the financial year <strong>exceed Rs 50,000</strong>. The limit is tested separately for professional and for technical fees. Exactly Rs 50,000 is not over it.</p>
+    <p>Once a payout takes the year over the limit, tax is worked on the <strong>whole year's amount</strong>, and that payout catches up the tax on the earlier ones. This is the common practice. The statute tests the year's aggregate, but we found no circular that settles the catch-up, so the tool says so. If the catch-up is more than the payout itself, the payout's fee is all deducted, net is nil, and the rest is shown as a shortfall to take from the next payment. If you expect someone to cross the limit, tick that on their record and tax is deducted from the first payment.</p>
+    <h3>No valid PAN: 20%</h3>
+    <p>Without a valid PAN, tax is deducted at <strong>20%</strong> or the normal rate if higher (section 397(2), old section 206AA). A PAN not in the AAAAA9999A shape is treated as no PAN. The tool cannot check that a well-formed PAN exists or is operative. You mark an inoperative one.</p>
+    <h3>The payer test</h3>
+    <p>A centre run by a proprietor (individual) or HUF deducts under this rule only if its turnover in the year before was above <strong>Rs 1 crore</strong> (business) or <strong>Rs 50 lakh</strong> (profession). The tool asks, and posts nothing until it has an answer.</p>
+    <h3>Is a visiting lecturer "professional"? Not settled</h3>
+    <p>We found no source that settles whether faculty working under the centre's direction are paid professional fees (10%), technical fees (2%), or something else such as contract work. So the tool has no default: every rate card must say which. If your adviser classes it as something else, define your own classification with its own rate and limit. It is printed without a section number and marked as yours.</p>
+    <h3>Deposit, statement and certificate dates</h3>
+    <p>Deposit by the <strong>7th of the next month</strong>, and by <strong>30 April</strong> for tax deducted in March (Rule 218 of the Income-tax Rules 2026, old Rule 30). Quarterly statements by 31 July, 31 October, 31 January and 31 May. Certificates by 15 August, 15 November, 15 February and 15 June. Late statements draw Rs 200 a day, capped at the tax (section 427, old 234E).</p>
+    <h3>Interest, and the 30% disallowance</h3>
+    <p>Tax deducted but deposited late: <strong>1.5% a month or part of a month</strong> from the date of deduction. Tax not deducted: 1% a month or part (section 398, old 201(1A)). "Month or part of a month" is read two ways: months counted from the date, or every calendar month touched. The tool shows both and leads with the higher. Fees whose tax is not deducted or not deposited risk having <strong>30%</strong> of the expense disallowed (section 35(b), old 40(a)(ia)). The tool shows an estimate.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>The names, PAN and amounts here are invented. Start the tool empty and use your own.</p>
+    <pre tabindex="0">Centre: a company. Both Acts' figures confirmed.
+
+Asha Rao, PAN ABCPR1234K, Rs 2,500 a session, professional fees
+  November 2026: 24 sessions delivered        Rs 60,000.00
+  credited 30 Nov, paid 2 Dec -> tax on 30 Nov, 2025 Act, FY 2026-27
+  year so far Rs 60,000 > Rs 50,000 -> 10% on all of it
+  tax deducted                                Rs  6,000.00
+  net to pay                                  Rs 54,000.00
+  deposit by 7 Dec 2026, code 1027, Form 140 / Form 131
+
+  one session is later cancelled: the payout is flagged out of date
+  corrected: 23 x 2,500 = 57,500 -> tax 5,750 -> net 51,750
+
+Vikram Shetty, no PAN, 30% of the NEET batch's collections
+  November: 30% of Rs 1,50,000 = Rs 45,000 -> not over the limit, tax nil
+  December: 30% of Rs 1,20,000 = Rs 36,000
+    year so far Rs 81,000 > Rs 50,000, no PAN -> 20% on the whole year
+    tax due Rs 16,200, all of it from December -> net Rs 19,800</pre>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0">go build -o visiting-faculty-session-payout-194j-tds .
+./visiting-faculty-session-payout-194j-tds
+
+# choose a different port or data file
+./visiting-faculty-session-payout-194j-tds -addr 127.0.0.1:8137 -data ~/faculty-ledger.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It listens on the loopback address only. First, under <strong>Rules &amp; settings</strong>, answer the payer test and check and confirm the figures for each Act. Until then every statement is a DRAFT and nothing can be posted.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>One JSON file at the path given by <code>-data</code>, shown in the interface. It holds faculty names, PANs, fees, sessions, deposits and the ledger. It is written atomically and with owner-only permissions, so only your user account on that computer can read it, plus anyone with administrator access to the machine or to your backups. A damaged or empty file is refused, not opened as a blank ledger. Exported file names carry the year and quarter, never a name or PAN. The tool makes no outbound network connection of any kind.</p>
+
+    <h2>Related tools</h2>
+    <p>Plan the timetable itself with the <a href="https://sreenivas-sadhu-prabhakara.github.io/clash-free-batch-timetable-faculty-load/">Clash-Free Batch Timetable &amp; Faculty-Load Planner</a>. Its export may need its columns renamed before this tool imports it.</p>
+
+    <div class="note">
+      <p><strong>What it does not do.</strong> It does not file anything, generate the prescribed statement or certificate, connect to TRACES or the e-filing portal, or verify a PAN. The CSV export is this tool's own working layout, not the prescribed form. It handles only the professional and technical fees rule, not salaries, contract payments or the separate rule for individuals and HUFs who do not deduct here but pay large sums in a year (old section 194M). It holds figures for FY 2025-26 onwards only. GST is not added or handled. It rounds to the paisa, half up. Your deductor practice may round to the rupee.</p>
+      <p>It is a working aid, not tax advice. Rates, limits and section numbers come from secondary sources checked in December 2026 (listed in the tool and the README). Confirm them, and the classification of your faculty, with your tax adviser.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
